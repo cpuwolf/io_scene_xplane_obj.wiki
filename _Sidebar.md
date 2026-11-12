@@ -3,4 +3,4 @@
 - [Home](Home)
 - [X-Plane PBR Texture Pipeline](X-Plane-PBR-Texture-Pipeline)
 - [The Better Baker](The-Better-Baker)
-- [MakePBR](MakePBR)
+- [X-Plane PBR Texture Generator](X-Plane-PBR-Texture-Generator)

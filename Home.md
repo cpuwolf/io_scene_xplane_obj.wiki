@@ -10,8 +10,8 @@ public forum thread, the page links to it so you can check the source yourself.
 ## The toolchain at a glance
 
 ```
-Blender 5.2.2 LTS  ->  The Better Baker 5.1.1  ->  MakePBR 0.92  ->  X-Plane OBJ8
-(modelling/materials)  (bake channel maps)        (pack into PBR)   (TEXTURE_NORMAL)
+Blender 5.2.2 LTS  ->  The Better Baker 5.1.1  ->  X-Plane PBR Texture Generator  ->  X-Plane OBJ8
+(modelling/materials)  (bake channel maps)        (pack into PBR, in the browser)    (TEXTURE_NORMAL)
 ```
 
 ## Pages
@@ -20,7 +20,7 @@ Blender 5.2.2 LTS  ->  The Better Baker 5.1.1  ->  MakePBR 0.92  ->  X-Plane OBJ
 |---|---|
 | [X-Plane PBR Texture Pipeline](X-Plane-PBR-Texture-Pipeline) | The whole chain: why X-Plane needs channel packing, how the four channels are laid out, the three stages end to end, and a troubleshooting checklist |
 | [The Better Baker](The-Better-Baker) | The Blender baking extension: capabilities, installation, pitfalls |
-| [MakePBR](MakePBR) | The packing utility: three inputs, one output, projects, known gotchas |
+| [X-Plane PBR Texture Generator](X-Plane-PBR-Texture-Generator) | The packing stage: three inputs, one output, runs in the browser, verifies the channels |
 
 ## Start here
 

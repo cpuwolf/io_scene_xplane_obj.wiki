@@ -26,7 +26,7 @@ extensions.blender.org. It is the first stage of [X-Plane PBR Texture Pipeline](
 ## Use in an X-Plane workflow
 
 Bake only what X-Plane needs: base color (-> `TEXTURE`), normal, metallic and roughness
-(the last three go to [MakePBR](MakePBR)). Use powers of two for resolution and do not set bake margins to 0.
+(the last three go to [X-Plane PBR Texture Generator](X-Plane-PBR-Texture-Generator)). Use powers of two for resolution and do not set bake margins to 0.
 
 ## Pitfalls
 

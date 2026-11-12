@@ -3,8 +3,8 @@
 **Tested toolchain:**
 
 ```
-Blender 5.2.2 LTS  ->  The Better Baker 5.1.1  ->  MakePBR 0.92  ->  X-Plane OBJ8
-(modelling/materials)  (bake channel maps)        (pack into PBR)   (TEXTURE_NORMAL)
+Blender 5.2.2 LTS  ->  The Better Baker 5.1.1  ->  X-Plane PBR Texture Generator  ->  X-Plane OBJ8
+(modelling/materials)  (bake channel maps)        (pack into PBR, in the browser)    (TEXTURE_NORMAL)
 ```
 
 Each stage does one thing, and the hand-off between them is ordinary image files — any stage can be
@@ -13,12 +13,12 @@ replaced with another tool.
 | Stage | Tool | Input | Output |
 |---|---|---|---|
 | Bake | [The Better Baker](The-Better-Baker) | Mesh with materials | One PNG each for base color, normal, metallic, roughness |
-| Pack | [MakePBR](MakePBR) | Normal + metallic + roughness | One X-Plane PBR map (normal/material) |
+| Pack | [X-Plane PBR Texture Generator](X-Plane-PBR-Texture-Generator) | Normal + metallic + roughness | One X-Plane PBR map (normal/material) |
 | Deliver | XPlane2Blender or hand-written OBJ8 | Albedo + PBR | `TEXTURE` + `TEXTURE_NORMAL` + `NORMAL_METALNESS` |
 
 The premise of the whole chain: **X-Plane has no separate roughness map and no separate metalness map.**
 It stores the material inside the four channels of the normal map. So something has to do the
-channel packing — that is the only reason MakePBR exists.
+channel packing — that is the only reason a packing tool exists in this chain.
 
 ## Why packing is required: the channel contract
 
@@ -31,8 +31,9 @@ see [The X-Plane 12 Material Model](https://developer.x-plane.com/article/the-x-
 | B | Base reflectance (F0) | In metalness mode this **is** metalness: 0 = no specular/non-metal, 0.04 = typical dielectric, 1.0 = pure metal |
 | A | **Glossiness** | Gloss, not roughness: 1.0 = smoothest, 0.0 = roughest |
 
-Therefore **the roughness map must be inverted** before it can go into the alpha channel. [MakePBR](MakePBR) does
-this automatically; hand-rolled scripts and Photoshop actions most often get the direction wrong.
+Therefore **the roughness map must be inverted** before it can go into the alpha channel.
+[X-Plane PBR Texture Generator](X-Plane-PBR-Texture-Generator) does this automatically; hand-rolled
+scripts and Photoshop actions most often get the direction wrong.
 
 X-Plane does not expose separate metalness and F0 channels (performance): F0 in the 0.00-0.08 range is used
 as both metalness and F0, and above 0.08 it is used as metalness while F0 is clamped to 0.08 — so the blue
@@ -47,25 +48,39 @@ channel is metalness *and* reflectance and the two cannot be tuned independently
 3. Bake the channels X-Plane needs: base color, normal, metallic, roughness (others as required).
 4. Set the resolution — texture edge lengths must be powers of two; this is mandatory for normal maps.
    Leave Bake Margins at its default; 0 produces seams.
-5. Bake into a fixed folder. The [MakePBR](MakePBR) project will point at those file names indefinitely.
+5. Bake into a fixed folder and keep a consistent naming scheme (e.g. `wing_normal`, `wing_metal`,
+   `wing_rough`). The packing stage groups files into texture sets by their base name.
 
 Build materials with **Principled BSDF**. The add-on traces the node graph backwards and can extract
 isolated channels even through Mix Shader chains, but metallic/roughness buried inside custom node groups
 is hit-or-miss.
 
-## Step 2 — Pack with MakePBR
+## Step 2 — Pack
 
-1. Create one project per PBR map, pointing at the three maps from step 1.
-2. Set the output resolution and output path.
-3. Press **GO**. Roughness is inverted automatically and the three maps are merged into one PNG with alpha.
-4. The loop from then on: change the material in Blender -> re-bake -> open the project in MakePBR -> GO.
+Open <https://x-plane.vip/quickmade/xppbr/> in any browser. Nothing to install, and nothing is uploaded —
+the page is served with `connect-src 'none'`, so it cannot send your textures anywhere.
 
-> **Warning** — the three resize buttons in the UI rewrite the *source* image files rather than copying
-> them. Back the sources up before touching them; better, fix resolution at bake time and leave them alone.
+1. Drop the three maps from step 1 (or the whole bake folder) onto the page. Roles are recognised from the
+   pixels, so file names do not matter; files that share a base name are treated as one texture set.
+2. Packing starts on its own. Roughness is inverted into glossiness and the three maps are merged into one
+   PNG with alpha.
+3. Press **Download**. Each file was already read back and checked channel by channel: R/G equal the
+   source normal, B and A equal the computed tables, and the PNG is 8-bit RGBA with no colour-profile chunks.
+4. The loop from then on: change the material in Blender -> re-bake over the same files -> drop them again.
 
-Platform: Windows 64-bit natively; Linux and macOS run it under WINE (multiple public reports).
-Some antivirus engines occasionally flag the executable; the author states a fresh download triggers no
-alert on a clean machine. Judge that for yourself before the first run.
+Metalness is written as F0 rather than copied through: a metalness value *m* becomes
+`F0 = 0.04 + 0.96*m`, so non-metal areas land on the physical dielectric F0 instead of 0. Set the **F0
+floor** to `0` in the advanced options to write the metalness value through untouched.
+
+Two settings are worth checking once per project, both under **Advanced options**:
+
+| Setting | Default | Change it when |
+|---|---|---|
+| Normal map handedness | Blender / OpenGL | The normal map came from Substance, Maya or Unity — those are +Y down, so flip G |
+| Roughness / metallic data | linear | The maps were exported from Photoshop as visually interpreted greyscale |
+
+Images whose sizes do not match are **rejected instead of resampled**: a rescaled normal map has averaged
+unit vectors and will light wrongly in the sim.
 
 ## Step 3 — Hand off to X-Plane
 
@@ -120,6 +135,6 @@ Check in this order — highest hit rate first:
 ## Sources
 
 - [The X-Plane 12 Material Model](https://developer.x-plane.com/article/the-x-plane-12-material-model/) — channel layout, F0 / metalness rules
-- [Make PBR](https://forums.x-plane.org/files/file/87169-make-pbr/) — author description and public reports
+- [X-Plane PBR Texture Generator](https://x-plane.vip/quickmade/xppbr/) — the packing stage used in this chain
 - [The Better Baker - PBR Baker](https://extensions.blender.org/add-ons/thebetterbaker/) — capabilities and release notes
 - [XPlane2Blender documentation · Normal Metalness](https://xp2b-docs.gitbook.io/xplane2blender-docs/index-4/35_material_settings) — exporter setting and OBJ directive behaviour
