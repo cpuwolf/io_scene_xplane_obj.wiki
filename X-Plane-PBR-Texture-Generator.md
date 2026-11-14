@@ -9,7 +9,7 @@ Runs in the browser: <https://x-plane.vip/quickmade/xppbr/>
 |---|---|
 | Where | <https://x-plane.vip/quickmade/xppbr/> |
 | Form | Single-page web app — no install, no account, no upload |
-| Platform | Any modern desktop browser. Checked in Chrome; where WebAssembly is blocked it falls back to a JavaScript kernel and still produces identical bytes. Works offline as a saved `.html` file too |
+| Platform | Any modern desktop browser. Checked in Chrome; where WebAssembly is blocked it falls back to a JavaScript kernel and still produces identical bytes |
 | Input | PNG (decoded exactly) or JPEG, one file each for normal, metallic, roughness |
 | Output | 8-bit RGBA PNG, one per texture set, no colour-management chunks |
 | Cost | Free |
